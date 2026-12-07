@@ -1,6 +1,6 @@
 # Expert Copilot — the "$15-an-hour expert"
 
-**Live app → https://abhinavspambox.github.io/expert-copilot-app/**
+**Live app → https://abhinav-tarkar.github.io/expert-copilot-app/**
 
 A guided compliance workspace that lets a non-specialist check rules-heavy paperwork step by step:
 
