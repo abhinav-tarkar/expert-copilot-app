@@ -1,0 +1,4 @@
+# Cloudflare Pages config (free plan: unlimited static requests, 100k Functions requests/day).
+name = "expert-copilot"
+pages_build_output_dir = "./out"
+compatibility_date = "2026-11-01"

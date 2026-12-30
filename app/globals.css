@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-ink-50: #eef2ff;
+  --color-ink-100: #e0e7ff;
+  --color-ink-600: #3f4bb8;
+  --color-ink-700: #2f3a9e;
+  --color-ink-900: #1b2160;
+}
+
+html, body { background: #f6f7f9; color: #0f172a; }
+
+/* Thin scrollbars inside panels */
+.scroll-thin { scrollbar-width: thin; }
+
+
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .print-area { position: static !important; overflow: visible !important; max-height: none !important; box-shadow: none !important; border: 0 !important; }
+  .print-root { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; display: block !important; }
+  .avoid-break { break-inside: avoid; }
+}
+.print-only { display: none; }
