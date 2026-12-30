@@ -54,8 +54,49 @@ test("Place of supply written as a state name", () => {
 
 test("Citation verification finds the right line and rejects invented quotes", () => {
   const doc = SAMPLE_DOCS["gst-invoice-audit"];
-  assert.deepEqual(verifyCitation(doc, "Payment Terms: Net 60 days from invoice date", 99), { verified: true, line: 24 });
+  assert.deepEqual(verifyCitation(doc, "Payment Terms: Net 60 days from invoice date", 99), { verified: true, line: 24, match: "exact" });
   assert.equal(verifyCitation(doc, "Reverse Charge: No").verified, false);
+});
+
+const RENT = "RENT AGREEMENT\nThe tenant shall pay a security deposit equal to two months of rent before moving in.\nThe  landlord\u2019s consent \u2013 in writing \u2013 is needed\nfor any sub-letting.\nLate fee: Rs 5,000.50 per month. Net 600 days.";
+
+test("Whole quote, character for character → exact", () => {
+  assert.deepEqual(verifyCitation(RENT, "The tenant shall pay a security deposit equal to two months of rent before moving in."), { verified: true, line: 2, match: "exact" });
+});
+
+test("Same words with other spacing, case, quote marks or dashes → normalized", () => {
+  assert.deepEqual(verifyCitation(RENT, "the landlord's consent - in writing - is needed for any sub-letting"), { verified: true, line: 3, match: "normalized" });
+  assert.equal(verifyCitation(RENT, "The tenant shall\n pay a security\u00a0deposit").match, "normalized");
+  assert.equal(verifyCitation(RENT, "L2: The tenant shall pay a security deposit ...").verified, true);
+  assert.equal(verifyCitation(RENT, "L3: consent - in writing - is needed\nL4: for any sub-letting.").verified, true);
+});
+
+test("Quote with a true start and an invented ending is rejected (regression)", () => {
+  // The first 78 characters are real. The old check compared only the first 60, so it passed this.
+  const v = verifyCitation(RENT, "The tenant shall pay a security deposit equal to two months of rent refundable with 12% interest.");
+  assert.equal(v.verified, false);
+  assert.equal(v.match, "none");
+  assert.equal(v.line, 2);
+  assert.match(v.mismatch!, /stops matching at "refundable with 12% interest\."/);
+});
+
+test("Quotes changed in the middle, or invented, are rejected", () => {
+  assert.equal(verifyCitation(RENT, "The tenant shall pay a security deposit equal to six months of rent before moving in.").verified, false);
+  assert.match(verifyCitation(RENT, "Landlord may evict without notice.").mismatch!, /not in the document/);
+  assert.equal(verifyCitation(RENT, "").verified, false);
+});
+
+test("A number is never matched inside a longer number or word", () => {
+  assert.equal(verifyCitation(RENT, "Net 60").verified, false);
+  assert.equal(verifyCitation(RENT, "Late fee: Rs 5,000").verified, false);
+  assert.equal(verifyCitation(RENT, "Late fee: Rs 5,000.50").verified, true);
+  assert.equal(verifyCitation(RENT, "enant shall pay").verified, false);
+});
+
+test("A repeated quote uses the line the AI pointed to", () => {
+  const doc = "Tax: IGST 18%\nitem\nTax: IGST 18%";
+  assert.equal(verifyCitation(doc, "Tax: IGST 18%", 3).line, 3);
+  assert.equal(verifyCitation(doc, "Tax: IGST 18%", 2).line, 1);
 });
 
 test("Redaction masks personal IDs but keeps GSTINs", () => {

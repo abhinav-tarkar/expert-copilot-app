@@ -59,8 +59,12 @@ export interface RuleResult {
   suggestedFix?: string;
   /** "engine" = deterministic local check, "ai" = LLM, "demo" = offline mock */
   source: "engine" | "ai" | "demo";
-  /** Did we find the AI's citation verbatim in the document? */
+  /** Is the AI's whole citation in the document? */
   citationVerified?: boolean;
+  /** "normalized" = the same words; only spacing, letter case, or quote and dash style differ. */
+  citationMatch?: "exact" | "normalized" | "none";
+  /** Why the citation could not be verified, in plain words. */
+  citationMismatch?: string;
 }
 
 export interface AuditResult {

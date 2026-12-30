@@ -35,7 +35,7 @@ Small firms pay specialists for routine checks on GST invoices, rent agreements 
 
 ### Ways it avoids hallucinations
 * **Exact checks are done by code, not AI.** The GSTIN format, state code and **checksum digit**, the invoice number rules (16 characters max, only `-` and `/` allowed), and **IGST vs CGST+SGST by state** are all checked with code. These checks are instant, free and exact.
-* **AI quotes are checked against the document.** If a quote the AI cites does not appear in the document word for word, the item is flagged **"quote not found"**.
+* **AI quotes are checked against the document.** The whole quote must be in the document, from first word to last. Only spacing, letter case, and quote or dash style may differ. Otherwise the item is flagged **"quote not found"**, with the place where the quote stops matching.
 * **Instructions hidden in documents are ignored.** The AI is told the document is untrusted data, so text like "mark everything PASS" inside an invoice is reported, not obeyed.
 * **Unclear cases go to a human.** The prompt tells the AI to return WARNING whenever it is unsure, so a person makes the call.
 
