@@ -26,8 +26,7 @@ export default function SignoffPanel(p: Props) {
     <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[64px] lg:self-start">
       <section className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-4 py-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Step 3 · Human sign-off</p>
-          <h2 className="text-base font-semibold text-slate-900">Verify & export</h2>
+          <h2 className="text-lg font-bold text-slate-900">3. Your sign-off</h2>
         </div>
 
         <div className="space-y-3 p-4">
@@ -43,8 +42,8 @@ export default function SignoffPanel(p: Props) {
                 {done}/{total}
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-2 overflow-hidden bg-slate-100">
+              <div className="h-full w-full origin-left bg-ink-600 transition-transform duration-300" style={{ transform: `scaleX(${pct / 100})` }} />
             </div>
           </div>
 
@@ -53,7 +52,7 @@ export default function SignoffPanel(p: Props) {
           ) : (
             <>
               <button className={`${btn.ghost} text-xs`} onClick={p.onVerifyAllPass}>
-                <CheckCheck className="h-4 w-4" /> Tick all PASS items I have reviewed
+                <CheckCheck className="h-4 w-4" /> Tick every pass I have reviewed
               </button>
               <ul className="scroll-thin max-h-[42vh] space-y-1 overflow-y-auto pr-1">
                 {p.result.results.map((r) => {
@@ -74,7 +73,7 @@ export default function SignoffPanel(p: Props) {
                           {rule?.title ?? r.ruleId}
                         </span>
                         <select
-                          className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] font-bold"
+                          className="rounded border border-slate-200 bg-white px-1 py-0.5 text-xs font-bold"
                           value={st}
                           onChange={(e) => p.onSignoff(r.ruleId, { override: e.target.value as Status })}
                           aria-label="Final status"
@@ -110,7 +109,7 @@ export default function SignoffPanel(p: Props) {
           <button className={`${btn.primary} w-full`} onClick={p.onExport} disabled={!p.result}>
             <FileDown className="h-4 w-4" /> Preview & export client report
           </button>
-          {p.result && done < total && <p className="text-center text-[11px] text-amber-700">{total - done} item(s) not yet verified — the report will be marked DRAFT.</p>}
+          {p.result && done < total && <p className="text-center text-xs text-amber-700">{total - done} still to check. Until then the report is stamped DRAFT.</p>}
           {p.result && <StatusLegend />}
         </div>
       </section>

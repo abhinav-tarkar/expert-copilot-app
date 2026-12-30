@@ -76,8 +76,7 @@ export default function IntakePanel(p: Props) {
       }}
     >
       <div className="border-b border-slate-100 px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Step 1 · Intake</p>
-        <h2 className="text-base font-semibold text-slate-900">Document & playbook</h2>
+        <h2 className="text-lg font-bold text-slate-900">1. The document</h2>
       </div>
 
       <div className="space-y-3 px-4 pt-3">
@@ -96,7 +95,7 @@ export default function IntakePanel(p: Props) {
               </option>
             ))}
           </select>
-          {selected && <span className="mt-1 block text-xs text-slate-500">{selected.rules.length} rules · {selected.description}</span>}
+          {selected && <span className="mt-1 block text-xs text-slate-500">{selected.rules.length} rules. {selected.description}</span>}
         </label>
 
         <label className="block">
@@ -136,22 +135,22 @@ export default function IntakePanel(p: Props) {
           Line view
         </button>
         <span className="ml-auto text-slate-400">
-          {lines.length} lines · {p.text.length.toLocaleString()} chars
+          {p.text ? `${lines.length} lines` : "Empty"}
         </span>
       </div>
 
       <div className="min-h-[260px] flex-1 px-4 pb-3 pt-2">
         {view === "edit" ? (
           <textarea
-            className="scroll-thin h-full min-h-[260px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-[12.5px] leading-relaxed outline-none focus:border-ink-600 focus:bg-white"
-            placeholder="Paste the client's invoice, agreement or claim text here — or drop a PDF / CSV / TXT file onto this panel."
+            className="scroll-thin h-full min-h-[260px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-[0.9rem] leading-relaxed outline-none focus:border-ink-600 focus:bg-white"
+            placeholder="Paste the client's invoice, agreement or claim text here, or drop a PDF / CSV / TXT file onto this panel."
             value={p.text}
             onChange={(e) => p.onText(e.target.value, p.fileName)}
           />
         ) : (
-          <div ref={linesRef} className="scroll-thin h-full min-h-[260px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 py-2 font-mono text-[12.5px] leading-relaxed">
+          <div ref={linesRef} className="scroll-thin h-full min-h-[260px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 py-2 font-mono text-[0.9rem] leading-relaxed">
             {lines.map((l, i) => (
-              <div key={i} data-line={i + 1} className={`flex gap-3 px-3 ${p.highlightLine === i + 1 ? "bg-amber-100 ring-1 ring-amber-300" : ""}`}>
+              <div key={i} data-line={i + 1} className={`flex gap-3 px-3 ${p.highlightLine === i + 1 ? "marked" : ""}`}>
                 <span className="w-8 shrink-0 select-none text-right text-slate-400">{i + 1}</span>
                 <span className="whitespace-pre-wrap break-words">{l || " "}</span>
               </div>

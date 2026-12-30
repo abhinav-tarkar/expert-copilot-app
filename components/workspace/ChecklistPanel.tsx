@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, BadgeCheck, Bot, Cpu, FlaskConical, KeyRound, Mail, Quote, ShieldAlert } from "lucide-react";
+import { AlertTriangle, BadgeCheck, KeyRound, Mail, Quote, ShieldAlert } from "lucide-react";
 import { SeverityChip, StatusBadge, btn, openKeyManager } from "../ui";
 import type { AuditResult, Playbook, RuleResult, Signoff, Status } from "@/lib/types";
 
@@ -30,12 +30,6 @@ interface Props {
   onDraft: (ruleId: string) => void;
 }
 
-const SOURCE: Record<RuleResult["source"], { icon: React.ReactNode; label: string }> = {
-  engine: { icon: <Cpu className="h-3 w-3" />, label: "Rule engine (exact)" },
-  ai: { icon: <Bot className="h-3 w-3" />, label: "AI judgement" },
-  demo: { icon: <FlaskConical className="h-3 w-3" />, label: "Demo heuristic" },
-};
-
 export default function ChecklistPanel({ playbook, result, notice, running, signoffs, onCite, onDraft }: Props) {
   const [filter, setFilter] = useState<Status | "ALL">("ALL");
 
@@ -46,7 +40,7 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-100" />
           ))}
-          <p className="text-center text-xs text-slate-500">Rule engine done · asking free AI providers (auto-fallback if a quota is hit)…</p>
+          <p className="text-center text-xs text-slate-500">Exact rules are done. Asking the free AI services. If one is busy, the next is tried.</p>
         </div>
       </Shell>
     );
@@ -90,10 +84,10 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
             {sc}%
           </div>
           <div className="min-w-0">
-            {result.documentType && <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{result.documentType}</p>}
+            {result.documentType && <p className="text-xs font-semibold text-slate-400">{result.documentType}</p>}
             <p className="text-sm text-slate-800">{result.summary}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">{result.provider === "demo" ? "Demo Mode" : `${result.provider ?? "engine"} · ${result.model ?? ""}`}</span>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">{result.provider === "demo" ? "Demo Mode" : `${result.provider ?? "engine"} ${result.model ?? ""}`}</span>
               {failedAttempts.length > 0 && (
                 <details className="inline">
                   <summary className="cursor-pointer text-amber-700">{failedAttempts.length} fallback(s)</summary>
@@ -127,33 +121,33 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${filter === f ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"}`}
+              className={`min-h-10 rounded-md px-3 py-1 text-xs font-semibold ring-1 ${filter === f ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"}`}
             >
-              {f === "ALL" ? `All ${result.results.length}` : `${f} ${counts[f]}`}
+              {f === "ALL" ? `All ${result.results.length}` : `${{ FAIL: "Fail", WARNING: "Warning", PASS: "Pass" }[f]} ${counts[f]}`}
             </button>
           ))}
         </div>
       </div>
 
       <ul className="scroll-thin flex-1 space-y-3 overflow-y-auto p-4">
-        {list.map((r) => {
+        {list.map((r, i) => {
           const rule = playbook.rules.find((x) => x.id === r.ruleId);
           const st = effective(r, signoffs[r.ruleId]);
           const overridden = signoffs[r.ruleId]?.override && signoffs[r.ruleId]?.override !== r.status;
           return (
-            <li key={r.ruleId} className={`rounded-xl border p-3.5 ${st === "FAIL" ? "border-rose-200" : st === "WARNING" ? "border-amber-200" : "border-slate-200"}`}>
+            <li key={r.ruleId} style={{ "--i": i } as React.CSSProperties} className={`settle border-t-2 pt-3 pb-4 ${st === "FAIL" ? "border-rose-600" : st === "WARNING" ? "border-amber-600" : "border-slate-300"}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={st} />
                 {rule && <SeverityChip severity={rule.severity} />}
                 <h3 className="min-w-0 flex-1 text-sm font-semibold text-slate-900">{rule?.title ?? r.ruleId}</h3>
                 {signoffs[r.ruleId]?.verified && <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Verified by operator" />}
               </div>
-              {overridden && <p className="mt-1 text-[11px] text-slate-500">Operator changed status from {r.status} → {st}</p>}
+              {overridden && <p className="mt-1 text-xs text-slate-500">Operator changed status from {r.status} → {st}</p>}
 
               {r.citation ? (
                 <button
                   onClick={() => onCite(r.line)}
-                  className="mt-2 flex w-full items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-left font-mono text-xs text-slate-700 hover:bg-amber-50"
+                  className="mt-2 flex w-full items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-left font-mono text-[0.9rem] text-slate-800 hover:bg-marker"
                   title="Show this line in the document"
                 >
                   <Quote className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
@@ -162,7 +156,7 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
                     {r.citation}
                   </span>
                   {r.source === "ai" && !r.citationVerified && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-rose-700" title="The whole quote is not in the document. Check it by hand.">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 font-sans text-xs font-semibold text-rose-700" title="The whole quote is not in the document. Check it by hand.">
                       <ShieldAlert className="h-3 w-3" /> quote not found
                     </span>
                   )}
@@ -185,19 +179,16 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
                   {r.suggestedFix}
                 </p>
               )}
-              {rule?.guidance && <p className="mt-1.5 text-xs text-slate-500">💡 {rule.guidance}</p>}
+              {rule?.guidance && <p className="mt-1.5 text-xs text-slate-500">{rule.guidance}</p>}
 
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-[11px] text-slate-400">
-                  <span className="inline-flex items-center gap-1">
-                    {SOURCE[r.source].icon}
-                    {SOURCE[r.source].label}
-                  </span>
-                  {rule?.reference && <span>· {rule.reference}</span>}
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <Certainty r={r} />
+                  {rule?.reference && <span>{rule.reference}</span>}
                 </span>
                 {st !== "PASS" && (
                   <button className={`${btn.secondary} py-1.5 text-xs`} onClick={() => onDraft(r.ruleId)}>
-                    <Mail className="h-3.5 w-3.5" /> Auto-Draft Client Fix / Email
+                    <Mail className="h-3.5 w-3.5" /> Draft an email about this
                   </button>
                 )}
               </div>
@@ -210,12 +201,37 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
   );
 }
 
+/** How far this finding can be trusted before a person has looked: who checked it, and whether its quote is really in the document. */
+function Certainty({ r }: { r: RuleResult }) {
+  const [level, text] =
+    r.source === "engine"
+      ? [3, "Checked by a fixed rule"]
+      : r.source === "demo"
+        ? [0, "Demo guess, not a real check"]
+        : !r.citation
+          ? [1, "AI judgement, nothing quoted"]
+          : r.citationMatch === "exact"
+            ? [2, "AI judgement, quote matches exactly"]
+            : r.citationVerified
+              ? [2, "AI judgement, quote matches apart from spacing or style"]
+              : [0, "AI judgement, quote not in the document"];
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="flex gap-0.5" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <span key={n} className={`h-3 w-2 ${n <= level ? "bg-ink-600" : "bg-slate-200"}`} />
+        ))}
+      </span>
+      {text}
+    </span>
+  );
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <section className="flex min-h-[420px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Step 2 · Guided checklist</p>
-        <h2 className="text-base font-semibold text-slate-900">AI + rule-engine findings</h2>
+        <h2 className="text-lg font-bold text-slate-900">2. The findings</h2>
       </div>
       {children}
     </section>

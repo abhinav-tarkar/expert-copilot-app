@@ -3,13 +3,13 @@ import "./globals.css";
 import Header from "@/components/Header";
 
 export const metadata: Metadata = {
-  title: "Expert Copilot — The $15/hr Expert",
+  title: "Expert Copilot: guided checks for invoices, rent and claims",
   description:
     "AI-guided, step-by-step compliance checks (GST invoices, MSME terms, rental agreements, insurance claims) for non-specialist operators. Free to run.",
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg` },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2f3a9e" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17505c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans antialiased">
         <Header />
         {children}
-        <footer className="no-print mx-auto max-w-[1600px] px-5 py-6 text-center text-xs text-slate-400">
+        <footer className="no-print mx-auto max-w-[1600px] px-5 py-6 text-center text-xs text-slate-500">
           Expert Copilot is a checklist assistant, not legal or tax advice. A qualified professional should review final filings.
         </footer>
       </body>
