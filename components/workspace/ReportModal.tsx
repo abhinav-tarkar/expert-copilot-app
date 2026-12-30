@@ -116,7 +116,7 @@ export default function ReportModal(p: Props) {
                     </div>
                     {r.citation && (
                       <p className="mt-1.5 font-mono text-xs text-slate-600">
-                        {r.line ? `L${r.line}: ` : ""}“{r.citation}”
+                        {r.line ? `L${r.line}: ` : ""}“{r.citation}”{r.source === "ai" && !r.citationVerified ? " [quote not confirmed in the document]" : ""}
                       </p>
                     )}
                     <p className="mt-1.5 text-sm text-slate-700">{r.explanation.replace(/^\[Demo\]\s*/, "").replace(/\s*Add a free API key for a real AI judgement of the content\./, "")}</p>

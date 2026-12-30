@@ -198,18 +198,104 @@ export function runDeterministic(rule: Rule, text: string): RuleResult {
 
 // ───────────────────────────── Citation verification ─────────────────────────────
 
-const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, " ").replace(/[“”"']/g, "").trim();
+export type CitationMatch = "exact" | "normalized" | "none";
 
-/** Confirms an AI citation really exists in the document (anti-hallucination) and finds its line. */
-export function verifyCitation(text: string, citation: string, hintLine?: number): { verified: boolean; line?: number } {
-  if (!citation.trim()) return { verified: false, line: undefined };
-  const lines = text.split(/\r?\n/);
-  const c = norm(citation.replace(/^L\d+:\s*/, ""));
-  if (hintLine && lines[hintLine - 1] && norm(lines[hintLine - 1]).includes(c.slice(0, 60))) return { verified: true, line: hintLine };
-  const idx = lines.findIndex((l) => norm(l).includes(c.slice(0, 60)));
-  if (idx >= 0) return { verified: true, line: idx + 1 };
-  if (norm(text).includes(c)) return { verified: true, line: hintLine };
-  return { verified: false, line: hintLine };
+export interface CitationCheck {
+  verified: boolean;
+  line?: number;
+  /** "exact": character for character. "normalized": same words; only spacing, letter case, or quote and dash style differ. */
+  match: CitationMatch;
+  /** Set when the quote is not in the document: how much of it is there, and where it stops matching. */
+  mismatch?: string;
+}
+
+/** One character at a time, so every normalized character can be traced back to its line. */
+const normChar = (c: string) =>
+  c
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u201C\u201D\u201E\u2018\u2019\u201A"'`]/g, "")
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "");
+
+/** Collapses spacing and unifies quote marks and dashes. lines[i] is the 1-based line of character i. */
+function normalize(s: string): { text: string; lines: number[] } {
+  let text = "";
+  const lines: number[] = [];
+  let line = 1;
+  for (const c of s) {
+    for (const n of normChar(c)) {
+      const ch = /\s/.test(n) ? " " : n;
+      if (ch === " " && (text === "" || text.endsWith(" "))) continue;
+      text += ch;
+      for (let i = 0; i < ch.length; i++) lines.push(line);
+    }
+    if (c === "\n") line++;
+  }
+  if (text.endsWith(" ")) {
+    text = text.slice(0, -1);
+    lines.pop();
+  }
+  return { text, lines };
+}
+
+const WORD = /[\p{L}\p{N}]/u;
+/** "Net 60" must not match inside "Net 600", nor "5,000" inside "15,000" or "5,000.50". */
+function endsCleanly(text: string, at: number, length: number): boolean {
+  const first = text[at], last = text[at + length - 1];
+  const before = text[at - 1] ?? "", after = text[at + length] ?? "";
+  if (WORD.test(first) && WORD.test(before)) return false;
+  if (WORD.test(last) && WORD.test(after)) return false;
+  const digit = /\p{N}/u;
+  if (digit.test(first) && /[.,]/.test(before) && digit.test(text[at - 2] ?? "")) return false;
+  if (digit.test(last) && /[.,]/.test(after) && digit.test(text[at + length + 1] ?? "")) return false;
+  return true;
+}
+
+function findAll(text: string, quote: string): number[] {
+  const at: number[] = [];
+  for (let i = text.indexOf(quote); i >= 0; i = text.indexOf(quote, i + 1)) if (endsCleanly(text, i, quote.length)) at.push(i);
+  return at;
+}
+
+/** Longest run of whole words from the start of the quote that is in the document. */
+function matchingStart(text: string, quote: string): string {
+  const words = quote.split(" ");
+  for (let n = words.length - 1; n > 0; n--) {
+    const part = words.slice(0, n).join(" ");
+    if (findAll(text, part).length) return part;
+  }
+  return "";
+}
+
+/**
+ * Confirms that an AI citation really is in the document, from its first word to its last, and finds its line.
+ * A quote with a true beginning and an invented ending is NOT verified: `mismatch` says where it departs.
+ */
+export function verifyCitation(text: string, citation: string, hintLine?: number): CitationCheck {
+  // "L12: " is the line label the prompt adds. A leading or trailing "..." only marks a shortened quote.
+  const quote = citation.trim().replace(/^L\d+:\s*/gm, "").replace(/^(?:\.{3}|…)\s*|\s*(?:\.{3}|…)$/g, "").trim();
+  if (!quote) return { verified: false, line: undefined, match: "none" };
+  const doc = normalize(text);
+  const q = normalize(quote).text;
+  if ((q.match(/[\p{L}\p{N}]/gu) ?? []).length < 3) return { verified: false, line: hintLine, match: "none", mismatch: "This quote is too short to check." };
+
+  const found = findAll(doc.text, q);
+  if (found.length) {
+    const at = found.find((i) => hintLine !== undefined && doc.lines[i] === hintLine) ?? found[0];
+    return { verified: true, line: doc.lines[at], match: text.includes(quote) ? "exact" : "normalized" };
+  }
+
+  const start = matchingStart(doc.text, q);
+  // One or two common words in both texts say nothing useful.
+  if (start.split(" ").length < 3) return { verified: false, line: hintLine, match: "none", mismatch: "This text is not in the document." };
+  const rest = q.slice(start.length).trim();
+  return {
+    verified: false,
+    line: doc.lines[findAll(doc.text, start)[0]],
+    match: "none",
+    mismatch: `Only the start is in the document. It stops matching at "${rest.length > 80 ? rest.slice(0, 80) + "…" : rest}".`,
+  };
 }
 
 // ───────────────────────────── Privacy redaction ─────────────────────────────

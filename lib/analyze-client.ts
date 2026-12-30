@@ -138,15 +138,18 @@ export async function runAudit(playbook: Playbook, text: string, settings: Setti
         // Free models are loose with formats: "Pass", "warn", "12" as a string…
         const raw = String(item.status ?? "").trim().toUpperCase();
         const status: Status = STATUSES.includes(raw as Status) ? (raw as Status) : raw.startsWith("WARN") ? "WARNING" : raw.startsWith("FAIL") ? "FAIL" : "WARNING";
-        const citation = String(item.citation ?? "").slice(0, 300);
+        const fullCitation = String(item.citation ?? "").trim();
+        const citation = fullCitation.length > 1000 ? `${fullCitation.slice(0, 1000)}…` : fullCitation; // for display only
         const lineNo = Number.parseInt(String(item.line ?? "").replace(/^L/i, ""), 10);
-        const v = verifyCitation(sent.text, citation, Number.isFinite(lineNo) && lineNo > 0 ? lineNo : undefined);
+        const v = verifyCitation(sent.text, fullCitation, Number.isFinite(lineNo) && lineNo > 0 ? lineNo : undefined);
         aiResults.set(rule.id, {
           ruleId: rule.id,
           status,
           citation,
           line: v.line,
           citationVerified: v.verified,
+          citationMatch: v.match,
+          citationMismatch: v.mismatch,
           explanation: String(item.explanation ?? ""),
           suggestedFix: String(item.suggestedFix ?? ""),
           source: "ai",

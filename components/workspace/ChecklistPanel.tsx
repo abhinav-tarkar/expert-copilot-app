@@ -162,13 +162,20 @@ export default function ChecklistPanel({ playbook, result, notice, running, sign
                     {r.citation}
                   </span>
                   {r.source === "ai" && !r.citationVerified && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-rose-700" title="This quote was not found verbatim in the document — verify manually.">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-rose-700" title="The whole quote is not in the document. Check it by hand.">
                       <ShieldAlert className="h-3 w-3" /> quote not found
                     </span>
                   )}
                 </button>
               ) : (
                 <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs italic text-slate-500">No matching text in the document.</p>
+              )}
+
+              {r.source === "ai" && !r.citationVerified && r.citationMismatch && (
+                <p className="mt-1.5 text-xs text-rose-700">
+                  <b>Quote problem: </b>
+                  {r.citationMismatch} Check the document before you rely on this finding.
+                </p>
               )}
 
               <p className="mt-2 text-sm leading-relaxed text-slate-700">{r.explanation}</p>
