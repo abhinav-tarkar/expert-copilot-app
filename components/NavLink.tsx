@@ -23,15 +23,15 @@ export function useView(): "workspace" | "playbooks" {
   return v;
 }
 
-export default function NavLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+export default function NavLink({ href, className, ariaLabel, children }: { href: string; className?: string; ariaLabel?: string; children: ReactNode }) {
   if (SINGLE_PAGE)
     return (
-      <a href={toHash(href)} className={className}>
+      <a href={toHash(href)} className={className} aria-label={ariaLabel}>
         {children}
       </a>
     );
   return (
-    <Link href={href} className={className}>
+    <Link href={href} className={className} aria-label={ariaLabel}>
       {children}
     </Link>
   );

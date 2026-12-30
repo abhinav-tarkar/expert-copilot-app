@@ -67,7 +67,7 @@ export default function ReportModal(p: Props) {
 
   return createPortal(
     <div className="report-portal fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4 print:static print:block print:bg-white print:p-0">
-      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl print:max-h-none print:overflow-visible print:rounded-none print:shadow-none">
+      <div className="sheet flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl print:max-h-none print:overflow-visible print:rounded-none print:shadow-none">
         <div className="no-print flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="font-semibold">Client Audit Report — preview</h2>
           <button className={btn.ghost} onClick={p.onClose} aria-label="Close">
@@ -81,7 +81,7 @@ export default function ReportModal(p: Props) {
               <div className="pointer-events-none absolute right-6 top-6 rotate-6 rounded border-2 border-rose-400 px-3 py-1 text-sm font-black tracking-widest text-rose-500">DRAFT</div>
             )}
             <header className="border-b-2 border-slate-900 pb-4">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Compliance audit report</p>
+              <p className="text-xs font-bold text-slate-500">Compliance audit report</p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900">{p.clientName || "Client"}</h1>
               <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
                 <Meta k="Playbook" v={`${p.playbook.name} (v${p.playbook.version})`} />
@@ -110,9 +110,9 @@ export default function ReportModal(p: Props) {
                 return (
                   <div key={r.ruleId} className="avoid-break rounded-lg border border-slate-200 p-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded px-2 py-0.5 text-[11px] font-bold ring-1 ${STATUS_STYLE[st].cls}`}>{st}</span>
+                      <span className={`rounded px-2 py-0.5 text-xs font-bold ring-1 ${STATUS_STYLE[st].cls}`}>{STATUS_STYLE[st].label}</span>
                       <h3 className="flex-1 text-sm font-semibold">{rule?.title ?? r.ruleId}</h3>
-                      <span className="text-[11px] text-slate-500">{s?.verified ? "✓ Verified" : "Not verified"}</span>
+                      <span className="text-xs text-slate-500">{s?.verified ? "✓ Verified" : "Not verified"}</span>
                     </div>
                     {r.citation && (
                       <p className="mt-1.5 font-mono text-xs text-slate-600">
@@ -130,7 +130,7 @@ export default function ReportModal(p: Props) {
                         <b>Reviewer note:</b> {s.note}
                       </p>
                     )}
-                    {rule?.reference && <p className="mt-1 text-[11px] text-slate-400">Ref: {rule.reference}</p>}
+                    {rule?.reference && <p className="mt-1 text-xs text-slate-400">Ref: {rule.reference}</p>}
                   </div>
                 );
               })}
@@ -145,7 +145,7 @@ export default function ReportModal(p: Props) {
                 <div className="h-10 border-b border-slate-400" />
                 <p className="mt-1 text-slate-600">Reviewed by (professional)</p>
               </div>
-              <p className="col-span-2 text-[11px] text-slate-400">
+              <p className="col-span-2 text-xs text-slate-400">
                 This checklist report assists review and is not legal or tax advice. Findings marked AI were produced by a language model and verified by the operator where indicated.
               </p>
             </footer>
@@ -171,7 +171,7 @@ export default function ReportModal(p: Props) {
 function Meta({ k, v }: { k: string; v: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-slate-400">{k}</dt>
+      <dt className="text-xs text-slate-400">{k}</dt>
       <dd className="truncate font-medium text-slate-800">{v}</dd>
     </div>
   );
@@ -180,7 +180,7 @@ function Stat({ label, value, cls }: { label: string; value: string | number; cl
   return (
     <div className={`rounded-xl px-2 py-3 ${cls}`}>
       <p className="text-2xl font-black">{value}</p>
-      <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{label}</p>
+      <p className="text-xs font-semibold opacity-80">{label}</p>
     </div>
   );
 }

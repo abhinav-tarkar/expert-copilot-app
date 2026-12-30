@@ -58,7 +58,7 @@ export default function DraftModal({ open, onClose, loading, draft, onChange, on
             <span className="mb-1 block text-xs font-medium text-slate-600">Body (edit freely before sending)</span>
             <textarea className={`${input} min-h-[280px] leading-relaxed`} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} />
           </label>
-          <p className="text-[11px] text-slate-400">Drafted by: {draft.via}. Always read before sending.</p>
+          <p className="text-xs text-slate-400">Drafted by: {draft.via}. Always read before sending.</p>
         </div>
       )}
     </Modal>

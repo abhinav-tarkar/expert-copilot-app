@@ -176,7 +176,7 @@ export default function PlaybookEditor() {
                     {p.builtIn && <Lock className="h-3 w-3 text-slate-400" />}
                     <span className="truncate">{p.name}</span>
                   </span>
-                  <span className="block text-[11px] font-normal text-slate-500">{p.rules.length} rules · {p.vertical}</span>
+                  <span className="block text-xs font-normal text-slate-500">{p.rules.length} rules · {p.vertical}</span>
                 </button>
               </li>
             ))}
@@ -191,7 +191,7 @@ export default function PlaybookEditor() {
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Playbook Builder</p>
+              <p className="text-xs font-bold text-slate-400">Playbook Builder</p>
               <h1 className="truncate text-base font-semibold">{draft.name}</h1>
             </div>
             <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-xs">
@@ -272,7 +272,7 @@ export default function PlaybookEditor() {
                   {draft.rules.map((r, i) => (
                     <li key={i} className="rounded-xl border border-slate-200 p-3">
                       <div className="mb-2 flex items-center gap-2">
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{i + 1}</span>
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white">{i + 1}</span>
                         <SeverityChip severity={r.severity} />
                         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{r.title}</span>
                         {!readOnly && (

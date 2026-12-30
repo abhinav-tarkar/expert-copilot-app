@@ -24,15 +24,15 @@ export default function Header() {
   const status = !ready
     ? null
     : settings.demoMode
-      ? { cls: "bg-amber-100 text-amber-900", icon: <FlaskConical className="h-3.5 w-3.5" />, text: "Demo Mode" }
+      ? { cls: "bg-amber-100 text-amber-900", icon: <FlaskConical className="h-3.5 w-3.5" />, text: "Demo mode" }
       : hasAnyKey(settings.keys)
-        ? { cls: "bg-emerald-100 text-emerald-900", icon: <ShieldCheck className="h-3.5 w-3.5" />, text: `AI: ${keyed.join(" → ")}` }
-        : { cls: "bg-slate-200 text-slate-700", icon: <KeyRound className="h-3.5 w-3.5" />, text: "No key · demo fallback" };
+        ? { cls: "bg-emerald-100 text-emerald-900", icon: <ShieldCheck className="h-3.5 w-3.5" />, text: `AI: ${keyed.join(", then ")}` }
+        : { cls: "bg-slate-200 text-slate-700", icon: <KeyRound className="h-3.5 w-3.5" />, text: "No key, so demo answers" };
 
   const link = (href: string, label: string, icon: React.ReactNode) => {
     const active = href === "/" ? path === "/" : path?.startsWith(href.replace(/\/$/, ""));
     return (
-      <NavLink href={href} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${active ? "bg-ink-50 text-ink-900" : "text-slate-600 hover:bg-slate-100"}`}>
+      <NavLink href={href} ariaLabel={label} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${active ? "bg-ink-50 text-ink-900" : "text-slate-600 hover:bg-slate-100"}`}>
         {icon}
         <span className="hidden sm:inline">{label}</span>
       </NavLink>
@@ -43,10 +43,15 @@ export default function Header() {
     <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-3 py-2.5 sm:px-5">
         <NavLink href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink-700 text-sm font-black text-white">$15</span>
+          <span className="grid h-9 w-9 place-items-center bg-ink-700" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
+              <path d="M3 14h18v5H3z" fill="#f6ec6e" />
+              <path d="M6 12l4 4 8-10" stroke="#fff" strokeWidth="2.6" />
+            </svg>
+          </span>
           <span className="leading-tight">
             <span className="block text-sm font-bold text-slate-900">Expert Copilot</span>
-            <span className="hidden text-[11px] text-slate-500 sm:block">Guided compliance for non-specialists</span>
+            <span className="hidden text-xs text-slate-500 sm:block">Guided checks, signed off by you</span>
           </span>
         </NavLink>
         <nav className="ml-2 flex gap-1">
@@ -55,14 +60,15 @@ export default function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {status && (
-            <button onClick={() => setOpen(true)} className={`hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold md:inline-flex ${status.cls}`}>
+            <button onClick={() => setOpen(true)} className={`hidden items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold md:inline-flex ${status.cls}`}>
               {status.icon}
               {status.text}
             </button>
           )}
           <button
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            aria-label="Free API Keys"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <KeyRound className="h-4 w-4 text-ink-700" />
             <span className="hidden sm:inline">Free API Keys</span>
