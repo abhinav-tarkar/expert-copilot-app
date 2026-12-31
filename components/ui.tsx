@@ -70,7 +70,7 @@ export function Modal({
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className={`print-root fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4 ${className}`} role="dialog" aria-modal="true">
+    <div className={`print-root fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4 ${className}`} role="dialog" aria-modal="true">
       <div className={`print-area sheet flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${wide ? "sm:max-w-4xl" : "sm:max-w-xl"}`}>
         <div className="no-print flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>

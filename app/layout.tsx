@@ -9,11 +9,18 @@ export const metadata: Metadata = {
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg` },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17505c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2f535b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{const t=localStorage.getItem("ec-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <Header />
         {children}

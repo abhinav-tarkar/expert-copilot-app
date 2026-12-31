@@ -66,7 +66,7 @@ export default function ReportModal(p: Props) {
   };
 
   return createPortal(
-    <div className="report-portal fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4 print:static print:block print:bg-white print:p-0">
+    <div className="report-portal fixed inset-0 z-[60] flex items-end justify-center bg-black/60 sm:items-center sm:p-4 print:static print:block print:bg-white print:p-0">
       <div className="sheet flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl print:max-h-none print:overflow-visible print:rounded-none print:shadow-none">
         <div className="no-print flex items-center justify-between border-b border-slate-200 px-5 py-3">
           <h2 className="font-semibold">Client Audit Report — preview</h2>
