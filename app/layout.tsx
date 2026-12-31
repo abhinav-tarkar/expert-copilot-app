@@ -2,10 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 
+const url = "https://abhinav-tarkar.github.io/expert-copilot-app/";
+
 export const metadata: Metadata = {
   title: "Expert Copilot: guided checks for invoices, rent and claims",
   description:
     "AI-guided, step-by-step compliance checks (GST invoices, MSME terms, rental agreements, insurance claims) for non-specialist operators. Free to run.",
+  alternates: { canonical: url },
+  openGraph: { type: "website", url, title: "Expert Copilot", description: "Guided checks for GST invoices, rent agreements and insurance claims, with human sign-off.", images: [{ url: "https://abhinav-tarkar.github.io/docs/og/expert-copilot.jpg", width: 1200, height: 630, alt: "Expert Copilot workspace: document, findings and sign-off" }] },
+  twitter: { card: "summary_large_image" },
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg` },
 };
 
