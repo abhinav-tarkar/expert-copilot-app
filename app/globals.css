@@ -62,6 +62,10 @@ fieldset { min-width: 0; }
   --color-rose-50: #3a2927; --color-rose-100: #49322f; --color-rose-200: #6b4742; --color-rose-400: #b98077; --color-rose-500: #cb958c; --color-rose-600: #d3a097; --color-rose-700: #dbafa7; --color-rose-800: #e4c2bc;
 } }
 
+/* The header is painted petrol in both modes. */
+body > header { --color-white: #2b4a52; --color-marker: #ddd29a; --color-slate-50: #36575f; --color-slate-100: #3a5c64; --color-slate-200: #44666e; --color-slate-300: #6d8b91; --color-slate-500: #bccfd2; --color-slate-600: #d3e0e2; --color-slate-700: #e4edee; --color-slate-900: #f3f7f7; --color-ink-50: #dfe9ea; --color-ink-700: #213b41; --color-ink-900: #17292e; color: #f3f7f7; }
+body > header [role="dialog"] { color: var(--color-slate-900); }
+
 /* The highlighter: sweeps across the quoted line, then stays. */
 .marked { position: relative; isolation: isolate; }
 .marked::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--color-marker); transform-origin: 0 50%; animation: sweep 0.55s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
