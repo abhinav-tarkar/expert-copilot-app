@@ -355,18 +355,18 @@ function CheckEditor({ check, onChange }: { check?: RuleCheck; onChange: (c: Rul
       {check?.type === "regex" && (
         <div className="mt-2 grid gap-2">
           <input className={`${input} font-mono text-xs`} placeholder="e.g. reverse\s*charge\s*:\s*(yes|no)" value={check.pattern} onChange={(e) => onChange({ ...check, pattern: e.target.value })} />
-          <select className={input} value={check.mustMatch ? "must" : "mustnot"} onChange={(e) => onChange({ ...check, mustMatch: e.target.value === "must" })}>
+          <select aria-label="Should the text be there?" className={input} value={check.mustMatch ? "must" : "mustnot"} onChange={(e) => onChange({ ...check, mustMatch: e.target.value === "must" })}>
             <option value="must">Text MUST appear</option>
             <option value="mustnot">Text must NOT appear</option>
           </select>
-          <select className={input} value={check.failStatus ?? "FAIL"} onChange={(e) => onChange({ ...check, failStatus: e.target.value as "FAIL" | "WARNING" })}>
+          <select aria-label="Result when the check fails" className={input} value={check.failStatus ?? "FAIL"} onChange={(e) => onChange({ ...check, failStatus: e.target.value as "FAIL" | "WARNING" })}>
             <option value="FAIL">Otherwise FAIL</option>
             <option value="WARNING">Otherwise WARNING</option>
           </select>
         </div>
       )}
       {check?.type === "builtin" && (
-        <select className={`${input} mt-2`} value={check.name} onChange={(e) => onChange({ type: "builtin", name: e.target.value as any })}>
+        <select aria-label="Built-in check" className={`${input} mt-2`} value={check.name} onChange={(e) => onChange({ type: "builtin", name: e.target.value as any })}>
           <option value="gstin_checksum">GSTIN format + checksum</option>
           <option value="invoice_number">GST invoice number (≤16 chars)</option>
           <option value="gst_tax_type">IGST vs CGST+SGST by state</option>
